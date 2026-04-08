@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Select Symptoms</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container full">
+
+  <h1>🩺 Select Symptoms</h1>
+
+  <div class="symptom-grid">
+
+    <label class="symptom-card"><input type="checkbox" value="headache"><span>Headache</span></label>
+    <label class="symptom-card"><input type="checkbox" value="fever"><span>Fever</span></label>
+    <label class="symptom-card"><input type="checkbox" value="vomiting"><span>Vomiting</span></label>
+    <label class="symptom-card"><input type="checkbox" value="cold"><span>Cold</span></label>
+    <label class="symptom-card"><input type="checkbox" value="cough"><span>Cough</span></label>
+    <label class="symptom-card"><input type="checkbox" value="fatigue"><span>Fatigue</span></label>
+    <label class="symptom-card"><input type="checkbox" value="chest"><span>Chest Pain</span></label>
+    <label class="symptom-card"><input type="checkbox" value="breathing"><span>Breathing Problem</span></label>
+    <label class="symptom-card"><input type="checkbox" value="dizziness"><span>Dizziness</span></label>
+    <label class="symptom-card"><input type="checkbox" value="bodypain"><span>Body Pain</span></label>
+
+  </div>
+
+  <!-- 🔥 NEW: Other symptom -->
+  <input type="text" id="other" placeholder="Other symptoms (optional)">
+
+  <button onclick="checkSeverity()">Check Condition</button>
+
+</div>
+
+<script>
+function checkSeverity(){
+
+  let checkboxes = document.querySelectorAll("input[type='checkbox']:checked");
+  let symptoms = [];
+
+  checkboxes.forEach(cb => {
+    symptoms.push(cb.value);
+  });
+
+  // 🔥 add custom symptom
+  let other = document.getElementById("other").value.trim();
+  if(other !== ""){
+    symptoms.push(other.toLowerCase());
+  }
+
+  let level = "LOW";
+
+  // 🔴 HIGH
+  if(symptoms.includes("chest") || symptoms.includes("breathing")){
+    level = "HIGH";
+  }
+  // 🟡 MEDIUM
+  else if(symptoms.length >= 2){
+    level = "MEDIUM";
+  }
+
+  // ❗ validation
+  if(symptoms.length === 0){
+    alert("Please select at least one symptom!");
+    return;
+  }
+
+  // store
+  localStorage.setItem("severity", level);
+  localStorage.setItem("symptoms", JSON.stringify(symptoms));
+
+  window.location.href = "dashboard.html";
+}
+</script>
+
+</body>
+</html>

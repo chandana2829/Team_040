@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Emergency_System - Login</title>
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Google Font (optional but nice) -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+<div class="container">
+
+  <h1>🚨 VitaGuard</h1>
+  <p>Real-Time Emergency Response System</p>
+
+  <h2>Login</h2>
+
+  <input type="text" placeholder="Enter Name" id="name">
+  <input type="number" placeholder="Enter Age" id="age">
+
+  <button onclick="goToRegister()">Next</button>
+
+</div>
+
+<script>
+function goToRegister(){
+
+  let name = document.getElementById("name").value;
+  let age = document.getElementById("age").value;
+
+  // 🔥 validation
+  if(name === "" || age === ""){
+    alert("Please enter all details!");
+    return;
+  }
+
+  // 🔥 store data
+  localStorage.setItem("name", name);
+  localStorage.setItem("age", age);
+
+  // redirect
+  window.location.href = "register.html";
+}
+</script>
+
+</body>
+</html>

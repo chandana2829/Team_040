@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Emergency_System Dashboard</title>
+
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<div class="main-layout">
+
+  <!-- LEFT SIDE -->
+  <div class="left-panel">
+    <div class="container full">
+
+      <h1>🚨 Health Status</h1>
+      <h2 id="level"></h2>
+
+      <div id="output" class="sections-grid"></div>
+
+      <button class="emergency-btn" onclick="startEmergency()">🚨 EMERGENCY</button>
+      <p id="status"></p>
+
+    </div>
+  </div>
+
+  <!-- RIGHT SIDE -->
+  <div class="main-layout">
+
+  <!-- LEFT -->
+  <div class="left-panel">
+    <div class="container full">
+      <h1>🚨 Health Status</h1>
+      <h2 id="level"></h2>
+
+      <div id="output" class="sections-grid"></div>
+
+      <button class="emergency-btn" onclick="startEmergency()">🚨 EMERGENCY</button>
+      <p id="status"></p>
+    </div>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="right-panel">
+    <div class="chatbox">
+      <h3>🤖 Doctor Assistant</h3>
+
+      <div id="chat-output" class="chat-output"></div>
+
+      <input type="text" id="chat-input" placeholder="Ask your health question...">
+      <button onclick="sendMessage()">Send</button>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<script>
+
+// DATA
+let symptoms = JSON.parse(localStorage.getItem("symptoms")) || [];
+let level = localStorage.getItem("severity");
+
+document.getElementById("level").innerText = "Condition: " + level;
+
+let output = document.getElementById("output");
+
+// LOW
+if(level === "LOW"){
+  output.innerHTML = `
+    <div class="card">
+      <h3>✅ Suggestions</h3>
+      <p>Take rest, reduce screen time, drink water</p>
+    </div>
+  `;
+}
+
+// MEDIUM
+else if(level === "MEDIUM"){
+
+  let diet = "", medicine = "", remedy = "";
+
+  symptoms.forEach(sym => {
+
+    if(sym === "fever"){
+      diet += "Fluids, soups<br>";
+      medicine += "Paracetamol<br>";
+      remedy += "Cold sponging<br>";
+    }
+
+    if(sym === "cough"){
+      diet += "Warm water, honey<br>";
+      medicine += "Cough syrup<br>";
+      remedy += "Steam inhalation<br>";
+    }
+
+    if(sym === "bodypain"){
+      diet += "Protein food<br>";
+      medicine += "Pain relief tablet<br>";
+      remedy += "Hot water bath<br>";
+    }
+
+  });
+
+  output.innerHTML = `
+    <div class="card"><h3>⚠️ Advice</h3><p>Take care</p></div>
+    <div class="card"><h3>🍎 Diet</h3><p>${diet || "Eat healthy food"}</p></div>
+    <div class="card"><h3>💊 Medicine</h3><p>${medicine || "Basic care"}</p></div>
+    <div class="card"><h3>🏠 Remedy</h3><p>${remedy || "Rest well"}</p></div>
+  `;
+}
+
+// HIGH
+else if(level === "HIGH"){
+  output.innerHTML = `
+    <div class="card danger">
+      <h3>🚨 HIGH RISK</h3>
+      <p>Emergency alert triggered</p>
+    </div>
+  `;
+  startEmergency();
+}
+
+// 🚨 EMERGENCY FLOW
+function startEmergency(){
+  let status = document.getElementById("status");
+
+  status.innerText = "📩 Alert sent to family...";
+  setTimeout(()=> status.innerText="📞 Calling family...",3000);
+  setTimeout(()=> status.innerText="📞 No response. Calling friend...",6000);
+  setTimeout(()=> status.innerText="🚑 Contacting emergency services (112)...",9000);
+  setTimeout(()=> status.innerText="🏥 Help is on the way!",12000);
+}
+
+// 🤖 SMART CHATBOT
+function sendMessage(){
+  let input = document.getElementById("chat-input").value.toLowerCase();
+  let chat = document.getElementById("chat-output");
+
+  let reply = "";
+
+  if(input.includes("what should i do")){
+    if(symptoms.includes("fever")){
+      reply = "You have fever. Take rest, drink fluids, and take paracetamol.";
+    }
+    else if(symptoms.includes("cough")){
+      reply = "You have cough. Use steam and drink warm water.";
+    }
+    else{
+      reply = "Take rest and monitor symptoms.";
+    }
+  }
+
+  else if(input.includes("medicine")){
+    if(symptoms.includes("fever")){
+      reply = "Take paracetamol.";
+    }
+    else if(symptoms.includes("cough")){
+      reply = "Take cough syrup.";
+    }
+    else{
+      reply = "Basic medicine is enough.";
+    }
+  }
+
+  else if(input.includes("food")){
+    if(symptoms.includes("fever")){
+      reply = "Eat light food, soups, fruits.";
+    }
+    else{
+      reply = "Healthy diet is recommended.";
+    }
+  }
+
+  else{
+    reply = "Based on your symptoms, take care and rest.";
+  }
+
+  chat.innerHTML += `<p><b>You:</b> ${input}</p>`;
+  chat.innerHTML += `<p><b>Doctor:</b> ${reply}</p>`;
+
+  document.getElementById("chat-input").value = "";
+}
+
+// 📊 GRAPH
+let progress = JSON.parse(localStorage.getItem("progress")) || [3,2,2];
+
+if(level === "LOW") progress.push(1);
+else if(level === "MEDIUM") progress.push(2);
+else if(level === "HIGH") progress.push(3);
+
+localStorage.setItem("progress", JSON.stringify(progress));
+
+// 🎨 SET COLOR BASED ON CONDITION
+let color = "blue";
+
+if(level === "LOW") color = "green";
+else if(level === "MEDIUM") color = "orange";
+else if(level === "HIGH") color = "red";
+
+let ctx = document.getElementById("healthChart").getContext("2d");
+
+new Chart(ctx, {
+  type: "line",
+  data: {
+    labels: progress.map((_,i)=>"Day "+(i+1)),
+    datasets: [{
+  label: "Health Level",
+  data: progress,
+  borderColor: color,   // 🔥 THIS WAS MISSING
+  borderWidth: 3,
+  tension: 0.4
+}]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false   // 🔥 THIS FIXES YOUR ISSUE
+  }
+});
+
+</script>
+
+</body>
+</html>

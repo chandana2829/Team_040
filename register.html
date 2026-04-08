@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Health Details</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container full">
+
+  <h1>🩺 Health Details</h1>
+
+  <!-- Diseases -->
+  <h3>Existing Diseases</h3>
+
+  <div class="symptom-grid">
+    <label class="symptom-card"><input type="checkbox" value="diabetes"><span>Diabetes</span></label>
+    <label class="symptom-card"><input type="checkbox" value="bp"><span>BP</span></label>
+    <label class="symptom-card"><input type="checkbox" value="heart"><span>Heart Problem</span></label>
+  </div>
+
+  <!-- Common Symptoms -->
+  <h3>Common Symptoms</h3>
+
+  <div class="symptom-grid">
+    <label class="symptom-card"><input type="checkbox" value="headache"><span>Headache</span></label>
+    <label class="symptom-card"><input type="checkbox" value="fever"><span>Fever</span></label>
+    <label class="symptom-card"><input type="checkbox" value="vomiting"><span>Vomiting</span></label>
+    <label class="symptom-card"><input type="checkbox" value="cold"><span>Cold</span></label>
+    <label class="symptom-card"><input type="checkbox" value="cough"><span>Cough</span></label>
+    <label class="symptom-card"><input type="checkbox" value="fatigue"><span>Fatigue</span></label>
+  </div>
+
+  <!-- Other symptom -->
+  <h3>Other Symptoms</h3>
+  <input type="text" id="otherSymptom" placeholder="Type other symptoms...">
+
+  <!-- Emergency -->
+  <h3>Emergency Contact</h3>
+  <input type="text" id="family" placeholder="Family Number">
+  <input type="text" id="friend" placeholder="Friend Number">
+
+  <button onclick="saveData()">Next</button>
+
+</div>
+
+<script>
+function saveData(){
+
+  let diseases = [];
+
+  // 🔥 FIXED SELECTOR
+  document.querySelectorAll(".symptom-grid input:checked").forEach(cb => {
+    diseases.push(cb.value);
+  });
+
+  let other = document.getElementById("otherSymptom").value.trim();
+  let family = document.getElementById("family").value.trim();
+  let friend = document.getElementById("friend").value.trim();
+
+  // 🔥 VALIDATION
+  if(family === "" || friend === ""){
+    alert("Please enter emergency contacts!");
+    return;
+  }
+
+  // store
+  localStorage.setItem("diseases", JSON.stringify(diseases));
+  localStorage.setItem("otherSymptom", other);
+  localStorage.setItem("family", family);
+  localStorage.setItem("friend", friend);
+
+  window.location.href = "symptoms.html";
+}
+
+// 🔥 AUTO LOAD
+window.onload = function(){
+
+  let savedDiseases = JSON.parse(localStorage.getItem("diseases")) || [];
+
+  document.querySelectorAll(".symptom-grid input").forEach(cb => {
+    if(savedDiseases.includes(cb.value)){
+      cb.checked = true;
+    }
+  });
+
+  document.getElementById("otherSymptom").value =
+    localStorage.getItem("otherSymptom") || "";
+
+  document.getElementById("family").value =
+    localStorage.getItem("family") || "";
+
+  document.getElementById("friend").value =
+    localStorage.getItem("friend") || "";
+}
+</script>
+
+</body>
+</html>
